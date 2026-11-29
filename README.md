@@ -322,5 +322,3 @@ To change the palette, edit the `Theme` class at the top of `src/MainForm.cs`.
 ## License
 
 [MIT License](LICENSE)
-
-For the full manual (every feature, safety mechanisms, troubleshooting) see [使用说明.md](使用说明.md) (Chinese).
