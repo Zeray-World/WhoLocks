@@ -248,12 +248,11 @@ The first argument can be either a folder or a single file; the corresponding mo
 ## Project layout
 
 ```
-谁在占用/
+WhoLocks/
 ├── 启动.py                 One-click launcher (auto-elevates)
 ├── 构建.py                 Rebuild script
-├── 使用说明.md              Detailed manual (Chinese)
-├── README.md               Chinese README
-├── README.en.md            This file
+├── README.md               Documentation (English)
+├── LICENSE                 MIT
 ├── dist/
 │   └── WhoLocks.exe        Main program (single portable file, ~92 KB)
 └── src/
