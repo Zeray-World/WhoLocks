@@ -473,6 +473,8 @@ namespace WhoLocks
                     result.Log.Add("Restart Manager 本次未返回结果（非管理员时常见），已自动改用句柄表检测，不影响使用。");
             }
 
+            if (_cancel) result.Cancelled = true;
+
             // ---------- 3. 全局句柄表检测 ----------
             if (!result.Cancelled)
             {
@@ -490,6 +492,9 @@ namespace WhoLocks
                     result.Log.Add("句柄表扫描未完成（常见原因：未以管理员身份运行、系统限制）。");
             }
 
+            // 句柄循环中途遇到取消会直接返回，必须把取消状态同步到结果里
+            if (_cancel) result.Cancelled = true;
+
             // ---------- 4. 补全进程信息 ----------
             _progress(90, "正在整理结果……");
             foreach (KeyValuePair<int, LockProc> kv in map)
@@ -504,7 +509,7 @@ namespace WhoLocks
                 return string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase);
             });
 
-            _progress(100, "完成");
+            _progress(100, result.Cancelled ? "已取消" : "完成");
             return result;
         }
 
@@ -706,6 +711,11 @@ namespace WhoLocks
                             // 单文件：必须完全相等（大小写不敏感）
                             if (!string.Equals(dos, rootNorm, StringComparison.OrdinalIgnoreCase))
                                 continue;
+                        }
+                        else if (opt.TopOnly)
+                        {
+                            // 只查顶层：句柄路径也必须是根目录本身或其直接子项，不能是深层文件
+                            if (!IsTopLevelUnderRoot(dos, rootNorm)) continue;
                         }
                         else if (!IsUnderRoot(dos, rootNorm)) continue;
 
@@ -947,6 +957,15 @@ namespace WhoLocks
                 return string.Equals(dosPath, rootNorm, StringComparison.OrdinalIgnoreCase);
             string prefix = rootNorm.EndsWith("\\", StringComparison.Ordinal) ? rootNorm : rootNorm + "\\";
             return dosPath.StartsWith(prefix, StringComparison.OrdinalIgnoreCase);
+        }
+
+        private static bool IsTopLevelUnderRoot(string dosPath, string rootNorm)
+        {
+            if (!IsUnderRoot(dosPath, rootNorm)) return false;
+            if (string.Equals(dosPath, rootNorm, StringComparison.OrdinalIgnoreCase)) return true;
+            string prefix = rootNorm.EndsWith("\\", StringComparison.Ordinal) ? rootNorm : rootNorm + "\\";
+            string rel = dosPath.Substring(prefix.Length);
+            return rel.IndexOf('\\') < 0 && rel.IndexOf('/') < 0;
         }
 
         private static LockProc GetOrAdd(Dictionary<int, LockProc> map, int pid)

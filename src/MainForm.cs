@@ -1145,7 +1145,18 @@ namespace WhoLocks
             double sec = (DateTime.Now - _scanStart).TotalSeconds;
             bool found = res.Procs.Count > 0;
 
-            if (found)
+            if (res.Cancelled)
+            {
+                // 扫描中途被取消：结果不完整，不能给出“没有占用”结论
+                _lblResultHead.Text = found ? ("扫描已取消（已找到 " + res.Procs.Count + " 个占用进程）") : "扫描已取消";
+                _lblResultSub.Text = "扫描未完成，结果可能不完整 · 用时 " + sec.ToString("0.0") + " 秒";
+                _lblStatus.Text = "已取消（扫描未完成）";
+                _lblStatus.ForeColor = Theme.TextGray;
+                _lblEmpty.Text = "扫描已取消";
+                _lblEmpty.ForeColor = Theme.TextGray;
+                _lblEmptySub.Text = "扫描尚未完成，不能据此判断没有程序占用。可重新扫描或点「重新检测」。";
+            }
+            else if (found)
             {
                 _lblResultHead.Text = "找到 " + res.Procs.Count + " 个占用进程";
                 _lblResultSub.Text = (res.RootIsFile ? "检查单个文件" : "扫描 " + res.FileCount + " 项") +
@@ -1160,8 +1171,12 @@ namespace WhoLocks
                 _lblResultSub.Text = (res.RootIsFile ? "检查单个文件" : "扫描 " + res.FileCount + " 项") +
                                      " · 用时 " + sec.ToString("0.0") + " 秒 · " +
                                      (res.Elevated ? "管理员权限" : "普通权限");
-                _lblStatus.Text = res.Cancelled ? "已取消" : "没有检测到占用进程";
+                _lblStatus.Text = "没有检测到占用进程";
                 _lblStatus.ForeColor = Theme.TextGray;
+                _lblEmpty.Text = "没有检测到占用进程";
+                _lblEmpty.ForeColor = Theme.Ok;
+                _lblEmptySub.Text = "可能已经自己释放了，可以再试一次复制操作确认。\n" +
+                                    "也可能是内核驱动级占用（杀软驱动等），这类无法精确定位。";
             }
 
             ShowEmptyState(!found);
