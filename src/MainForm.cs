@@ -1335,7 +1335,8 @@ namespace WhoLocks
                 foreach (LockProc lp in list)
                 {
                     string msg;
-                    bool success = ScanEngine.KillOne(lp.Pid, lp.Name, lp.StartTime, out msg);
+                    string checkName = string.IsNullOrEmpty(lp.ExeName) ? lp.Name : lp.ExeName;
+                    bool success = ScanEngine.KillOne(lp.Pid, checkName, lp.StartTime, out msg);
                     lp.Killed = success;
                     UpdateRowState(lp, success, msg);
                     if (success) ok++;

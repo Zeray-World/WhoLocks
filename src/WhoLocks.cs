@@ -97,6 +97,7 @@ namespace WhoLocks
     {
         public int Pid;
         public string Name = "";
+        public string ExeName = "";  // 真实进程名（不带 .exe 或带均可），供结束身份校验，区别于 RM 友好显示名
         public string ImagePath = "";
         public string User = "";
         public int Session = -1;
@@ -986,6 +987,7 @@ namespace WhoLocks
             try
             {
                 Process p = Process.GetProcessById(lp.Pid);
+                lp.ExeName = p.ProcessName;
                 if (string.IsNullOrEmpty(lp.Name)) lp.Name = p.ProcessName + ".exe";
                 try { lp.Session = p.SessionId; } catch { }
                 try { lp.StartTime = p.StartTime.ToString("yyyy-MM-dd HH:mm:ss"); } catch { }
